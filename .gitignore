@@ -1,0 +1,45 @@
+# ---- Python / uv ----
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+.python-version
+
+# ---- Large binary assets (not for git) ----
+# 角色语音数据集 (874MB, HF: KitsuneX07/Datasets_for_Sakura_no_Toki, CC BY-NC-ND 4.0)
+dataset/
+downloaded/
+# 转换后的训练 WAV + 特征
+training_data/
+extracted_voice/
+# GPT-SoVITS 上游源码克隆 + 预训练底模 + 训练产物权重 (数 GB)
+models/
+nltk_data/
+# 生成的音频
+output/
+# 工具缓存
+tools/
+
+# ---- GPT-SoVITS runtime artifacts (if repo ever placed inside) ----
+logs/
+TEMP/
+SoVITS_weights*/
+GPT_weights*/
+*.pth
+*.ckpt
+*.pt
+*.bin
+*.wav
+*.mp3
+*.ogg
+*.zip
+*.7z
+*.tar.gz
+
+# ---- OS / editor ----
+Thumbs.db
+Desktop.ini
+.DS_Store
+.idea/
+.vscode/
+*.log

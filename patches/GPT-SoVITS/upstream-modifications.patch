@@ -1,0 +1,82 @@
+diff --git a/GPT_SoVITS/AR/data/bucket_sampler.py b/GPT_SoVITS/AR/data/bucket_sampler.py
+index d845733..1dc85fc 100644
+--- a/GPT_SoVITS/AR/data/bucket_sampler.py
++++ b/GPT_SoVITS/AR/data/bucket_sampler.py
+@@ -39,11 +39,11 @@ class DistributedBucketSampler(Sampler[T_co]):
+         if num_replicas is None:
+             if not dist.is_available():
+                 raise RuntimeError("Requires distributed package to be available")
+-            num_replicas = dist.get_world_size() if torch.cuda.is_available() else 1
++            num_replicas = dist.get_world_size() if (torch.cuda.is_available() and dist.is_initialized()) else 1
+         if rank is None:
+             if not dist.is_available():
+                 raise RuntimeError("Requires distributed package to be available")
+-            rank = dist.get_rank() if torch.cuda.is_available() else 0
++            rank = dist.get_rank() if (torch.cuda.is_available() and dist.is_initialized()) else 0
+             if torch.cuda.is_available():
+                 torch.cuda.set_device(rank)
+         if rank >= num_replicas or rank < 0:
+diff --git a/GPT_SoVITS/TTS_infer_pack/TTS.py b/GPT_SoVITS/TTS_infer_pack/TTS.py
+index 7a7f200..420610a 100644
+--- a/GPT_SoVITS/TTS_infer_pack/TTS.py
++++ b/GPT_SoVITS/TTS_infer_pack/TTS.py
+@@ -116,7 +116,10 @@ def resample(audio_tensor, sr0, sr1, device, match_librosa=False):
+ 
+ def load_audio_gpu(path, target_sr, device, mono=True, dtype=torch.float32, match_librosa=False):
+     """Load audio once, then resample and keep the signal on the target device."""
+-    audio, source_sr = torchaudio.load(path)
++    import soundfile as _sf
++    _a, source_sr = _sf.read(path, dtype="float32")
++    import torch as _t
++    audio = _t.from_numpy(_a).unsqueeze(0) if _a.ndim == 1 else _t.from_numpy(_a.T)
+     audio = audio.to(device=device, dtype=dtype)
+     if mono and audio.dim() == 2 and audio.shape[0] > 1:
+         audio = audio.mean(dim=0, keepdim=True)
+@@ -868,7 +871,10 @@ class TTS:
+             self.prompt_cache["refer_spec"][0] = spec_audio
+ 
+     def _get_ref_spec(self, ref_audio_path):
+-        raw_audio, raw_sr = torchaudio.load(ref_audio_path)
++        import soundfile as _sf
++        _a, raw_sr = _sf.read(ref_audio_path, dtype="float32")
++        import torch as _t
++        raw_audio = _t.from_numpy(_a).unsqueeze(0) if _a.ndim == 1 else _t.from_numpy(_a.T)
+         raw_audio = raw_audio.to(self.configs.device).float()
+         self.prompt_cache["raw_audio"] = raw_audio
+         self.prompt_cache["raw_sr"] = raw_sr
+diff --git a/GPT_SoVITS/configs/tts_infer.yaml b/GPT_SoVITS/configs/tts_infer.yaml
+index f31061c..437d28f 100644
+--- a/GPT_SoVITS/configs/tts_infer.yaml
++++ b/GPT_SoVITS/configs/tts_infer.yaml
+@@ -3,9 +3,9 @@ custom:
+   cnhuhbert_base_path: GPT_SoVITS/pretrained_models/chinese-hubert-base
+   device: cuda
+   is_half: true
+-  t2s_weights_path: GPT_SoVITS/pretrained_models/gsv-v2final-pretrained/s1bert25hz-5kh-longer-epoch=12-step=369668.ckpt
++  t2s_weights_path: D:\Training\sakura-tts\models\GPT-SoVITS\GPT_weights_v2\mis-e10.ckpt
+   version: v2
+-  vits_weights_path: GPT_SoVITS/pretrained_models/gsv-v2final-pretrained/s2G2333k.pth
++  vits_weights_path: D:\Training\sakura-tts\models\GPT-SoVITS\SoVITS_weights_v2\mis_e8_s6664.pth
+ v1:
+   bert_base_path: GPT_SoVITS/pretrained_models/chinese-roberta-wwm-ext-large
+   cnhuhbert_base_path: GPT_SoVITS/pretrained_models/chinese-hubert-base
+@@ -54,3 +54,19 @@ v4:
+   t2s_weights_path: GPT_SoVITS/pretrained_models/s1v3.ckpt
+   version: v4
+   vits_weights_path: GPT_SoVITS/pretrained_models/gsv-v4-pretrained/s2Gv4.pth
++v5dev:
++  bert_base_path: GPT_SoVITS/pretrained_models/chinese-roberta-wwm-ext-large
++  cnhuhbert_base_path: GPT_SoVITS/pretrained_models/chinese-hubert-base
++  device: cpu
++  is_half: false
++  t2s_weights_path: GPT_SoVITS/pretrained_models/s1v3.ckpt
++  version: v5dev
++  vits_weights_path: GPT_SoVITS/pretrained_models/gsv-v5-pretrained/s2Gv5dev.pth
++v5turbo:
++  bert_base_path: GPT_SoVITS/pretrained_models/chinese-roberta-wwm-ext-large
++  cnhuhbert_base_path: GPT_SoVITS/pretrained_models/chinese-hubert-base
++  device: cpu
++  is_half: false
++  t2s_weights_path: GPT_SoVITS/pretrained_models/s1v3.ckpt
++  version: v5turbo
++  vits_weights_path: GPT_SoVITS/pretrained_models/gsv-v5-pretrained/s2Gv5turbo.pth
