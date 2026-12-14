@@ -20,6 +20,10 @@ output/
 # 工具缓存
 tools/
 
+# ---- 在线 Demo 发布工作目录（ms_studio/ 已纳入仓库）----
+hf_space/
+ms_studio_repo/
+
 # ---- GPT-SoVITS runtime artifacts (if repo ever placed inside) ----
 logs/
 TEMP/
