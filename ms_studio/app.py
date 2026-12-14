@@ -274,8 +274,24 @@ def synthesize(text, lang_choice, speed):
     except Exception as e:
         import traceback
 
+        tb = traceback.format_exc()
         traceback.print_exc()
-        return None, f"出错：{type(e).__name__}: {e}"
+        try:
+            import transformers as _tf
+            _hudir = os.path.join(os.path.dirname(_tf.__file__), "models", "hubert")
+            _hufiles = os.listdir(_hudir) if os.path.isdir(_hudir) else None
+            _inmap = "HubertModel" in getattr(_tf, "_class_to_module", {})
+            _miss = getattr(_tf, "_object_missing_backend", {}).get("HubertModel")
+            info = f" [transformers={_tf.__version__} path={_tf.__file__} hubert_dir={_hudir} exists={os.path.isdir(_hudir)} files={_hufiles} in_map={_inmap} missing={_miss}]"
+            try:
+                import importlib as _il
+                _mod = _il.import_module("transformers.models.hubert.modeling_hubert")
+                info += f" [submodule ok has={hasattr(_mod, 'HubertModel')}]"
+            except Exception as _e3:
+                info += " [submodule import failed: " + traceback.format_exc()[-700:] + "]"
+        except Exception as _e2:
+            info = f" [transformers import failed: {_e2}]"
+        return None, f"出错：{type(e).__name__}: {e}{info}\n{tb[-1800:]}"
 
 
 # ------------------------- Gradio UI -------------------------
