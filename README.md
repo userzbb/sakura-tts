@@ -19,10 +19,14 @@ pyproject.toml      uv 项目依赖
 uv.lock
 ```
 
-**权重发布**：🤗 [zizimiku/sakura-tts-mis](https://huggingface.co/zizimiku/sakura-tts-mis)（也可从本仓库 LFS 获取）：
+**权重发布**（也可从本仓库 LFS 获取）：
+
+- 🤗 Hugging Face：[zizimiku/sakura-tts-mis](https://huggingface.co/zizimiku/sakura-tts-mis)
+- 🇨🇳 魔搭 ModelScope：[zizmiku/sakura-tts-mis](https://www.modelscope.cn/models/zizmiku/sakura-tts-mis)
 
 ```bash
-hf download zizimiku/sakura-tts-mis --local-dir weights_hf
+hf download zizimiku/sakura-tts-mis --local-dir weights_hf          # 国外/HF
+modelscope download --model zizmiku/sakura-tts-mis --local_dir weights_ms   # 国内/魔搭
 ```
 
 **本仓库内已包含可直接推理的权重**（Git LFS）：
