@@ -1,7 +1,8 @@
 # -*- coding: utf-8 -*-
 """心铃 TTS 一键推理: python speak.py "日文文本" [-o out.wav] [--gpt path] [--sovits path]"""
 import os, sys, argparse, time
-ROOT = r"D:\Training\sakura-tts\models\GPT-SoVITS"
+PROJECT = r"D:\Training\sakura-tts"
+ROOT = os.path.join(PROJECT, "models", "GPT-SoVITS")
 # absolutize relative paths before chdir
 for i,v in enumerate(sys.argv):
     if v in ("-o","--out") and i+1<len(sys.argv) and not os.path.isabs(sys.argv[i+1]):
@@ -15,10 +16,10 @@ os.environ.setdefault("infer_device", "cuda")
 
 ap = argparse.ArgumentParser()
 ap.add_argument("text")
-ap.add_argument("-o", "--out", default=r"D:\Training\sakura-tts\output\mis_out.wav")
+ap.add_argument("-o", "--out", default=os.path.join(PROJECT, "output", "mis_out.wav"))
 ap.add_argument("--gpt", default=None)
 ap.add_argument("--sovits", default=None)
-ap.add_argument("--ref", default=r"D:\Training\sakura-tts\training_data\mis\wavs\fem_mis_00008.wav")
+ap.add_argument("--ref", default=os.path.join(PROJECT, "assets", "ref_mis_00008.wav"))
 ap.add_argument("--lang", default="auto")
 ap.add_argument("--ref-text", default="はい、本間という者です。学園を見学させていただいております")
 ap.add_argument("--speed", type=float, default=1.0)
@@ -28,6 +29,8 @@ a = ap.parse_args()
 def newest(d, pat):
     import glob
     fs = glob.glob(os.path.join(ROOT, d, pat))
+    if not fs:
+        fs = glob.glob(os.path.join(PROJECT, "weights", pat))
     return max(fs, key=os.path.getmtime) if fs else None
 
 import re as _re

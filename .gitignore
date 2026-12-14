@@ -43,3 +43,6 @@ Desktop.ini
 .idea/
 .vscode/
 *.log
+!weights/mis-e10.ckpt
+!weights/mis_e8_s6664.pth
+!assets/*.wav

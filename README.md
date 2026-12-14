@@ -19,7 +19,16 @@ pyproject.toml      uv 项目依赖
 uv.lock
 ```
 
-大文件（数据集、底模、训练权重、venv）均不入库，见 `.gitignore`。
+**已包含可直接推理的权重**（Git LFS）：
+
+```
+weights/mis-e10.ckpt       GPT 韵律模型（155 MB）
+weights/mis_e8_s6664.pth   SoVITS 音色模型（85 MB）
+assets/ref_mis_00008.wav   推理参考音频（6 s）
+```
+
+克隆后 `git lfs pull` 即可用 `scripts/speak.py` 或 `心铃说话.bat` 直接合成，无需重训。
+数据集、GPT-SoVITS 上游源码、预训练底模、venv 不入库（见 `.gitignore`）。
 
 ## 复现步骤
 
@@ -50,7 +59,7 @@ cd models\GPT-SoVITS && bash run_prep_mis.sh && cd ..\..
 .venv\Scripts\python.exe models\GPT-SoVITS\train_mis.py s2   # SoVITS ~55min
 .venv\Scripts\python.exe models\GPT-SoVITS\train_mis.py s1   # GPT ~45min
 
-# 7. 合成
+# 7. 合成（如克隆时没拉 LFS：git lfs pull）
 .venv\Scripts\python.exe scripts\speak.py "你好，我是本间心铃。" --lang zh
 # 或双击 心铃说话.bat
 ```
@@ -73,5 +82,5 @@ cd models\GPT-SoVITS && bash run_prep_mis.sh && cd ..\..
 ## 许可与声明
 
 - 代码：MIT（与 GPT-SoVITS 一致）
-- 语音数据与训练出的模型权重：源自游戏《樱之刻》（枕/MAKURA），**仅限个人学习研究，禁止商业使用与再分发**
-- 本项目不含任何游戏音频/权重文件
+- 语音数据与训练出的模型权重（`weights/`）：源自游戏《樱之刻》（枕/MAKURA），**仅限个人学习研究，禁止商业使用**
+- `assets/ref_mis_00008.wav` 为游戏台词参考音频，随权重一并以非商业许可提供
