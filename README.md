@@ -19,7 +19,13 @@ pyproject.toml      uv 项目依赖
 uv.lock
 ```
 
-**已包含可直接推理的权重**（Git LFS）：
+**权重发布**：🤗 [zizimiku/sakura-tts-mis](https://huggingface.co/zizimiku/sakura-tts-mis)（也可从本仓库 LFS 获取）：
+
+```bash
+hf download zizimiku/sakura-tts-mis --local-dir weights_hf
+```
+
+**本仓库内已包含可直接推理的权重**（Git LFS）：
 
 ```
 weights/mis-e10.ckpt       GPT 韵律模型（155 MB）
